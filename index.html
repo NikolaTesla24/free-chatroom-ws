@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>چت‌روم حرفه‌ای</title>
+<style>
+/* ---------- فونت و ریست ---------- */
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap');
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Vazirmatn', sans-serif; }
+
+/* ---------- بدنه ---------- */
+body { background:#e5ddd5; min-height:100vh; display:flex; justify-content:center; align-items:center; }
+
+/* ---------- لاگین ---------- */
+#login { position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; z-index:10; }
+#login-box { background:#fff; padding:40px 30px; border-radius:20px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.3); width:90%; max-width:400px; }
+#login-box input { width:100%; padding:12px; margin:15px 0; border-radius:12px; border:1px solid #ccc; outline:none; font-size:16px; }
+#login-box button { padding:12px 25px; border:none; border-radius:12px; background:#25d366; color:#fff; font-weight:bold; cursor:pointer; font-size:16px; transition:0.3s; }
+#login-box button:hover { transform:scale(1.05); }
+
+/* ---------- کانتینر چت ---------- */
+#chat-container { display:none; width:90%; max-width:1000px; height:90%; display:flex; border-radius:15px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,0.2); background:#fff; flex-direction:column; }
+
+/* ---------- اصلی ---------- */
+#main { display:flex; flex:1; overflow:hidden; border-radius:15px; }
+
+/* ---------- پنل کاربران ---------- */
+#users { width:200px; background:#ededed; padding:10px; overflow-y:auto; border-right:1px solid #ccc; }
+#users h3 { margin-bottom:10px; text-align:center; color:#555; font-weight:700; }
+#users ul { list-style:none; }
+#users li { padding:5px 10px; margin-bottom:5px; background:#fff; border-radius:10px; font-size:14px; display:flex; align-items:center; box-shadow:0 2px 10px rgba(0,0,0,0.1); }
+#users li img { width:28px; height:28px; border-radius:50%; margin-left:5px; }
+
+/* ---------- بخش پیام‌ها ---------- */
+#chat-main { flex:1; display:flex; flex-direction:column; background:#f0f0f0; }
+#header { padding:12px; background:#075e54; color:#fff; text-align:center; font-weight:bold; }
+#messages { flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+.message { max-width:65%; padding:10px 14px; border-radius:20px; word-wrap:break-word; font-size:15px; }
+.me { background:#dcf8c6; align-self:flex-end; text-align:right; }
+.other { background:#fff; align-self:flex-start; text-align:left; }
+.system { background:#ffeeba; align-self:center; text-align:center; font-size:13px; border-radius:12px; padding:6px 10px; }
+
+/* ---------- پیام صوتی ---------- */
+.audio-msg { display:flex; align-items:center; gap:5px; background:#fff; padding:5px 10px; border-radius:20px; max-width:50%; }
+.audio-msg.me { background:#dcf8c6; align-self:flex-end; }
+.audio-msg audio { width:100%; border-radius:12px; outline:none; }
+
+/* ---------- فوتر ---------- */
+#footer { display:flex; padding:10px; border-top:1px solid #ccc; background:#f9f9f9; align-items:center; gap:8px; }
+#msg { flex:1; padding:10px; border-radius:25px; border:1px solid #ccc; outline:none; font-size:15px; }
+#send, #voice-btn { padding:0 18px; border:none; border-radius:25px; background:#25d366; color:#fff; font-size:16px; cursor:pointer; transition:0.3s; }
+#send:hover, #voice-btn:hover { transform:scale(1.05); }
+
+/* ---------- بخش About Me ---------- */
+.about-me { margin-top:20px; padding:30px 20px; background: linear-gradient(to right, #1f1c2c, #928dab); color:white; text-align:center; border-radius:15px; backdrop-filter:blur(10px); }
+.about-box { max-width:500px; margin:auto; }
+.about-box img { width:100px; border-radius:50%; margin-bottom:15px; }
+.about-box h2 { font-size:1.8em; margin-bottom:10px; }
+.about-box p { font-size:1em; line-height:1.5; margin-bottom:15px; }
+
+/* ---------- واکنشگرایی ---------- */
+@media(max-width:900px){ #main { flex-direction:column; } #users{width:100%; order:2;} #chat-main{flex:1;} }
+@media(max-width:600px){ #msg{font-size:14px;} #send,#voice-btn{font-size:14px;} #header{font-size:16px;} }
+</style>
+</head>
+<body>
+
+<!-- ---------- لاگین ---------- -->
+<div id="login">
+  <div id="login-box">
+    <h2>ورود به چت‌روم</h2>
+    <input type="text" id="nickname" placeholder="نام خود را وارد کنید">
+    <button id="login-btn">ورود</button>
+  </div>
+</div>
+
+<!-- ---------- چت‌روم ---------- -->
+<div id="chat-container">
+  <div id="main">
+    <div id="users">
+      <h3>👥 کاربران آنلاین</h3>
+      <ul id="user-list"></ul>
+    </div>
+    <div id="chat-main">
+      <div id="header">💬 چت‌روم حرفه‌ای</div>
+      <div id="messages"></div>
+      <div id="footer">
+        <input type="text" id="msg" placeholder="پیام خود را تایپ کنید..." autocomplete="off">
+        <button id="voice-btn">🎤</button>
+        <button id="send">ارسال</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---------- About Me ---------- -->
+  <footer class="about-me">
+    <div class="about-box">
+      <img src="Screenshot 2025-08-08 210957.png" alt="Mehdi">
+      <h2>Mehdi</h2>
+      <p>من <strong>مهدی </strong> هستم — طراح وب با دیدگاه هنری و تجربه دیجیتال لوکس.</p>
+      <p>هدف من خلق تجربه‌هایی فراتر از انتظار است.</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+let ws, nickname, avatar, mediaRecorder, audioChunks=[];
+
+const messages = document.getElementById("messages");
+const userList = document.getElementById("user-list");
+const msgInput = document.getElementById("msg");
+const sendBtn = document.getElementById("send");
+const voiceBtn = document.getElementById("voice-btn");
+
+document.getElementById("login-btn").addEventListener("click",()=>{
+  nickname=document.getElementById("nickname").value.trim()||"ناشناس";
+  avatar=`https://i.pravatar.cc/50?u=${nickname}`;
+  document.getElementById("login").style.display="none";
+  document.getElementById("chat-container").style.display="flex";
+
+  ws=new WebSocket(`ws://${window.location.host}`);
+  ws.onopen=()=>{ ws.send(JSON.stringify({type:"join", name:nickname, avatar})); };
+  ws.onmessage=handleMessage;
+});
+
+function handleMessage(e){
+  const data=JSON.parse(e.data);
+
+  if(data.type==="chat"){
+    const div=document.createElement("div");
+    div.className=data.user.name===nickname?"message me":"message other";
+    div.textContent=`${data.user.name}: ${data.text}`;
+    messages.appendChild(div);
+    messages.scrollTop=messages.scrollHeight;
+  }
+
+  if(data.type==="voice"){
+    const div=document.createElement("div");
+    div.className=data.user.name===nickname?"audio-msg me":"audio-msg other";
+    const audio=document.createElement("audio");
+    audio.src=data.blob;
+    audio.controls=true;
+    div.appendChild(audio);
+    messages.appendChild(div);
+    messages.scrollTop=messages.scrollHeight;
+  }
+
+  if(data.type==="system"){
+    const div=document.createElement("div");
+    div.className="message system";
+    div.textContent=data.text;
+    messages.appendChild(div);
+    messages.scrollTop=messages.scrollHeight;
+  }
+
+  if(data.type==="users"){
+    userList.innerHTML="";
+    data.users.forEach(u=>{
+      const li=document.createElement("li");
+      li.innerHTML=`<img src="https://i.pravatar.cc/50?u=${u.name}" alt="avatar"> ${u.name}`;
+      userList.appendChild(li);
+    });
+  }
+}
+
+function sendMessage(){
+  if(msgInput.value.trim()==="") return;
+  ws.send(JSON.stringify({type:"chat", text: msgInput.value}));
+  msgInput.value="";
+}
+
+sendBtn.addEventListener("click",sendMessage);
+msgInput.addEventListener("keypress",(e)=>{if(e.key==="Enter") sendMessage();});
+
+// ---------- ضبط و ارسال پیام صوتی ----------
+voiceBtn.addEventListener("click", async ()=>{
+  if(!mediaRecorder){
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder=new MediaRecorder(stream);
+    mediaRecorder.ondataavailable=e=>{ audioChunks.push(e.data); };
+    mediaRecorder.onstop=()=>{
+      const blob=new Blob(audioChunks,{type:"audio/webm"});
+      audioChunks=[];
+      const reader=new FileReader();
+      reader.onloadend=()=>{ ws.send(JSON.stringify({type:"voice", blob:reader.result})); };
+      reader.readAsDataURL(blob);
+    };
+  }
+  if(mediaRecorder.state==="inactive") mediaRecorder.start();
+  else mediaRecorder.stop();
+});
+</script>
+</body>
+</html>

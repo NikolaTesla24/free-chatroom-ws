@@ -1,0 +1,19 @@
+{
+  "name": "chat-room-pro",
+  "version": "1.0.0",
+  "description": "چت‌روم حرفه‌ای با Node.js و WebSocket",
+  "main": "server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {}
+}
